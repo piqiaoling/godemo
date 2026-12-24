@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: TaskFlow API
+  version: 1.0.0
+  description: Go 版与 Python 版共用的接口契约
+servers:
+  - url: http://localhost:8080
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+    Task:
+      type: object
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [todo, in_progress, completed] }
+        priority: { type: integer }
+        due_at: { type: string, format: date-time, nullable: true }
+        tags: { type: array, items: { type: string } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    Page:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        total: { type: integer }
+        page: { type: integer }
+        page_size: { type: integer }
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/register:
+    post:
+      security: []
+      summary: 注册
+      responses:
+        '201': { description: 注册成功 }
+        '409': { description: 邮箱已存在, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /api/v1/auth/login:
+    post:
+      security: []
+      summary: 登录，返回 JWT
+      responses:
+        '200': { description: 登录成功 }
+        '401': { description: 凭证错误 }
+  /api/v1/me:
+    get:
+      summary: 当前用户
+      responses:
+        '200': { description: 用户信息 }
+        '401': { description: 未认证 }
+  /api/v1/tasks:
+    get:
+      summary: 分页列表，支持 status、tag、sort、page、page_size
+      responses:
+        '200': { description: 分页结果 }
+    post:
+      summary: 创建任务
+      responses:
+        '201': { description: 创建成功 }
+        '400': { description: 参数错误 }
+  /api/v1/tasks/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      responses: { '200': { description: 详情 }, '404': { description: 不存在 } }
+    patch:
+      summary: 部分更新
+      responses: { '200': { description: 更新成功 }, '404': { description: 不存在 } }
+    delete:
+      responses: { '204': { description: 已删除 }, '404': { description: 不存在 } }
+  /api/v1/stats:
+    get:
+      summary: 当前用户今日完成数与逾期数
+      responses: { '200': { description: 统计结果 } }
+  /healthz:
+    get:
+      security: []
+      responses: { '200': { description: ok } }
+  /metrics:
+    get:
+      security: []
+      responses: { '200': { description: Prometheus 指标 } }

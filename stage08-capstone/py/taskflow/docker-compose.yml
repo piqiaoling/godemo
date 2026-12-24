@@ -1,0 +1,16 @@
+services:
+  taskflow:
+    build:
+      context: ../..
+      dockerfile: stage08-capstone/py/taskflow/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      TASKFLOW_JWT_SECRET: "taskflow-compose-secret-at-least-32-bytes"
+      TASKFLOW_DB_URL: "sqlite:////app/data/taskflow.db"
+    volumes:
+      - tfdata:/app/data
+    restart: unless-stopped
+
+volumes:
+  tfdata:

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package todo.v1;
+
+option go_package = "godemo/stage07-microservice/go/ex01-grpc/gen/todov1;todov1";
+
+service TodoService {
+  rpc CreateTodo(CreateTodoRequest) returns (Todo);
+  rpc GetTodo(GetTodoRequest) returns (Todo);
+  rpc ListTodos(ListTodosRequest) returns (stream Todo);
+}
+
+message CreateTodoRequest {
+  string title = 1;
+}
+
+message GetTodoRequest {
+  int64 id = 1;
+}
+
+message ListTodosRequest {}
+
+message Todo {
+  int64 id = 1;
+  string title = 2;
+  bool done = 3;
+}
